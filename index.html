@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading – Family Relationships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EC;
+    --paper-line:#CFE0E8;
+    --ink:#2C3B4E;
+    --ink-soft:#5B6B7C;
+    --pencil:#F2B705;
+    --marker:#E8573F;
+    --chalk-green:#3E8E5C;
+    --sky:#4C8FBF;
+    --card:#FFFFFF;
+    --shadow: 0 6px 0 rgba(44,59,78,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 34px, var(--paper-line) 35px);
+    font-family:'Nunito', sans-serif;
+    color:var(--ink);
+    padding-bottom:80px;
+  }
+  header{ text-align:center; padding:44px 20px 12px; }
+  header h1{
+    font-family:'Fredoka', sans-serif;
+    font-size:clamp(24px,5vw,38px);
+    margin:0;
+    color:var(--ink);
+  }
+  header .underline{
+    width:120px; height:6px; background:var(--pencil);
+    border-radius:4px; margin:14px auto 12px; transform:rotate(-1deg);
+  }
+  header p{ font-size:15px; color:var(--ink-soft); max-width:560px; margin:0 auto; font-weight:600; }
+
+  .timer-bar{
+    text-align:center;
+    font-family:'Fredoka', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-soft);
+    padding:6px 16px 18px;
+  }
+  .timer-bar span#timerDisplay{
+    background:var(--card);
+    border:2px solid var(--paper-line);
+    border-radius:20px;
+    padding:5px 16px;
+    color:var(--ink);
+  }
+  .timer-bar.warn span#timerDisplay{ border-color:var(--marker); color:var(--marker); }
+
+  nav.tabs{
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+    padding:12px 16px 20px; position:sticky; top:0; background:var(--paper); z-index:50;
+  }
+  nav.tabs button{
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:13.5px;
+    padding:9px 14px; border-radius:10px; border:2px solid var(--ink);
+    background:var(--card); color:var(--ink); cursor:pointer;
+    box-shadow: var(--shadow); transition: transform .12s ease;
+  }
+  nav.tabs button:hover{ transform: translateY(-2px); }
+  nav.tabs button.active{ background:var(--sky); color:#fff; border-color:var(--sky); }
+
+  main{ max-width:900px; margin:0 auto; padding:0 16px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .page-card{
+    background:var(--card); border:2px solid var(--ink); border-radius:16px;
+    box-shadow: var(--shadow); padding:26px 22px; margin-bottom:24px;
+  }
+  .page-card h2{
+    font-family:'Fredoka', sans-serif; font-size:21px; margin:0 0 6px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:50%; background:var(--pencil);
+    color:var(--ink); font-family:'Fredoka',sans-serif; font-size:14px; flex:0 0 auto;
+  }
+  .page-card .sub{ color:var(--ink-soft); font-size:14px; margin:0 0 20px; font-weight:600; }
+
+  .passage{
+    font-size:15.5px;
+    line-height:1.9;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .passage p{ margin:0 0 16px; }
+  .passage h3{
+    font-family:'Fredoka', sans-serif;
+    font-size:19px;
+    margin:0 0 14px;
+  }
+
+  .q{ padding:14px 0; border-top:1px dashed #DCE3E8; }
+  .q:first-of-type{ border-top:none; }
+  .q .qtext{ font-weight:800; margin-bottom:10px; font-size:15px; }
+  .options{ display:flex; flex-wrap:wrap; gap:8px; }
+  .opt{
+    border:2px solid #D7DEE4; background:#FBFCFD; padding:8px 14px; border-radius:10px;
+    cursor:pointer; font-weight:700; font-size:13.5px; transition: all .12s ease; user-select:none;
+  }
+  .opt:hover{ border-color:var(--sky); }
+  .opt.selected{ background:var(--sky); border-color:var(--sky); color:#fff; }
+  .opt.correct{ background:var(--chalk-green) !important; border-color:var(--chalk-green) !important; color:#fff !important; }
+  .opt.incorrect{ background:var(--marker) !important; border-color:var(--marker) !important; color:#fff !important; }
+
+  select.match-select{
+    font-family:'Nunito', sans-serif; font-size:14px; font-weight:700;
+    padding:8px 10px; border-radius:8px; border:2px solid #D7DEE4;
+    background:#FBFCFD; color:var(--ink); width:100%; max-width:320px;
+  }
+  select.match-select:focus{ outline:none; border-color:var(--sky); }
+  .match-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .match-word{ font-weight:800; min-width:220px; }
+  .match-row.correct select{ border-color:var(--chalk-green); background:#EAF7EE; }
+  .match-row.incorrect select{ border-color:var(--marker); background:#FDECEA; }
+  .correct-hint{ font-size:12px; color:var(--chalk-green); font-weight:800; margin-left:4px; }
+  .incorrect-hint{ font-size:12px; color:var(--marker); font-weight:800; margin-left:4px; }
+
+  .tfng-options{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tfng-opt{
+    border:2px solid #D7DEE4; background:#FBFCFD; padding:8px 16px; border-radius:10px;
+    cursor:pointer; font-weight:800; font-size:13px; user-select:none;
+  }
+  .tfng-opt:hover{ border-color:var(--sky); }
+  .tfng-opt.selected{ background:var(--sky); border-color:var(--sky); color:#fff; }
+  .tfng-opt.correct{ background:var(--chalk-green) !important; border-color:var(--chalk-green) !important; color:#fff !important; }
+  .tfng-opt.incorrect{ background:var(--marker) !important; border-color:var(--marker) !important; color:#fff !important; }
+
+  .nav-buttons{ display:flex; justify-content:space-between; margin-top:6px; }
+  .nav-buttons button{
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:14px;
+    padding:10px 20px; border-radius:10px; border:2px solid var(--ink);
+    background:var(--card); cursor:pointer; box-shadow: var(--shadow);
+  }
+  .submit-btn{
+    display:block; margin:10px auto 30px; font-family:'Fredoka', sans-serif;
+    font-weight:700; font-size:19px; padding:16px 44px; border-radius:14px;
+    border:2px solid var(--ink); background:var(--marker); color:#fff; cursor:pointer;
+    box-shadow: 0 6px 0 rgba(44,59,78,0.25);
+  }
+  .submit-btn:active{ transform: translateY(3px); box-shadow:none; }
+
+  #resultBox{
+    display:none; background:var(--card); border:3px solid var(--ink); border-radius:18px;
+    padding:30px 24px; text-align:center; max-width:900px; margin:0 auto 40px; box-shadow: var(--shadow);
+  }
+  #resultBox h2{ font-family:'Fredoka', sans-serif; font-size:26px; margin:0 0 6px; }
+  #resultBox .stars{ font-size:34px; margin:10px 0; }
+  .score-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin:20px 0; }
+  .score-grid .cell{ background:var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:14px 8px; }
+  .score-grid .cell .num{ font-family:'Fredoka', sans-serif; font-size:20px; color:var(--sky); }
+  .score-grid .cell .lbl{ font-size:12px; font-weight:700; color:var(--ink-soft); }
+  .total{ font-family:'Fredoka', sans-serif; font-size:20px; margin-top:6px; }
+  .retry-btn{
+    margin-top:18px; font-family:'Fredoka', sans-serif; font-weight:600;
+    padding:10px 22px; border-radius:10px; border:2px solid var(--ink); background:var(--pencil); cursor:pointer;
+  }
+  .timeup-banner{
+    background:#FDECEA; border:2px solid var(--marker); color:var(--marker);
+    font-weight:800; border-radius:12px; padding:10px 16px; margin-bottom:16px; text-align:center;
+  }
+
+  #gateOverlay{
+    position:fixed; inset:0; background:rgba(44,59,78,0.55); backdrop-filter:blur(3px);
+    display:flex; align-items:center; justify-content:center; z-index:200; padding:16px;
+  }
+  .gate-card{
+    background:var(--card); border:3px solid var(--ink); border-radius:18px;
+    padding:32px 26px; max-width:380px; width:100%; text-align:center;
+    box-shadow:0 10px 0 rgba(44,59,78,0.2);
+  }
+  .gate-card h2{ font-family:'Fredoka', sans-serif; margin:0 0 4px; font-size:24px; }
+  .gate-card p{ font-size:14px; color:var(--ink-soft); font-weight:600; margin:0 0 18px; }
+  .gate-card input, .gate-card select{
+    width:100%; padding:11px 12px; margin-bottom:12px; border-radius:10px;
+    border:2px solid #D7DEE4; font-family:'Nunito', sans-serif; font-weight:700;
+    font-size:14.5px; background:#fff; color:var(--ink);
+  }
+  .gate-card input:focus, .gate-card select:focus{ outline:none; border-color:var(--sky); }
+  .gate-card button{
+    width:100%; font-family:'Fredoka', sans-serif; font-weight:700; font-size:16px;
+    padding:12px; border-radius:12px; border:2px solid var(--ink);
+    background:var(--sky); color:#fff; cursor:pointer; margin-top:6px;
+  }
+  .gate-error{ color:var(--marker); font-size:13px; font-weight:800; min-height:18px; margin-bottom:4px; }
+  #appMain{ display:none; }
+  .student-strip{
+    max-width:900px; margin:0 auto 6px; padding:0 16px; display:flex;
+    gap:8px; flex-wrap:wrap; justify-content:center;
+  }
+  .student-strip span{
+    background:var(--card); border:2px solid var(--paper-line); border-radius:20px;
+    padding:5px 14px; font-size:12.5px; font-weight:800; color:var(--ink-soft);
+  }
+
+  .share-note{
+    font-size:12.5px; color:var(--ink-soft); font-weight:700; background:#FFF6E0;
+    border:1px dashed var(--pencil); border-radius:10px; padding:8px 12px; margin-bottom:16px;
+  }
+  .results-table-wrap{ overflow-x:auto; }
+  table.results-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.results-table th, table.results-table td{
+    border-bottom:2px solid var(--paper-line); padding:9px 8px; text-align:left; white-space:nowrap;
+  }
+  table.results-table th{ font-family:'Fredoka', sans-serif; color:var(--ink-soft); font-size:12px; }
+  table.results-table tr:hover td{ background:#F7FBFD; }
+  .pct-pill{ display:inline-block; padding:3px 10px; border-radius:20px; font-weight:800; color:#fff; font-size:12px; }
+  .del-btn{
+    font-family:'Nunito', sans-serif; font-weight:800; font-size:12px; padding:6px 10px;
+    border-radius:8px; border:2px solid var(--marker); background:#FDECEA; color:var(--marker); cursor:pointer;
+  }
+  .del-btn:hover{ background:var(--marker); color:#fff; }
+  .student-name-btn{
+    background:none; border:none; padding:0; cursor:pointer;
+    font-family:'Nunito', sans-serif; font-weight:800; font-size:13.5px;
+    color:var(--sky); text-decoration:underline;
+  }
+  .student-name-btn:hover{ color:var(--ink); }
+  .detail-row td{ background:#F7FBFD; padding:16px; }
+  .detail-wrap{ display:flex; flex-direction:column; gap:14px; white-space:normal; }
+  .detail-block h4{
+    font-family:'Fredoka', sans-serif; font-size:14px; margin:0 0 8px; color:var(--ink-soft);
+  }
+  .detail-item{
+    font-size:12.5px; font-weight:700; padding:6px 10px; border-radius:8px; margin-bottom:6px;
+  }
+  .detail-item.correct{ background:#EAF7EE; color:var(--chalk-green); }
+  .detail-item.incorrect{ background:#FDECEA; color:var(--marker); }
+  .detail-icon{ margin-right:4px; }
+  .detail-q{ color:var(--ink); }
+  .detail-answer{ font-weight:700; }
+  .teacher-group{ margin-bottom:26px; }
+  .teacher-heading{
+    font-family:'Fredoka', sans-serif; font-size:17px; color:var(--ink); background:var(--paper);
+    border:2px solid var(--paper-line); border-radius:10px; padding:8px 14px; margin:0 0 8px;
+  }
+  .teacher-count{ font-family:'Nunito', sans-serif; font-size:12.5px; font-weight:700; color:var(--ink-soft); }
+  .refresh-btn{
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:13.5px; padding:8px 16px;
+    border-radius:10px; border:2px solid var(--ink); background:var(--card); cursor:pointer; margin-bottom:14px;
+  }
+  .empty-note{ color:var(--ink-soft); font-weight:700; font-size:14px; padding:20px 0; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="gateOverlay">
+  <div class="gate-card">
+    <h2>Salam! 👋</h2>
+    <p>Testə başlamazdan əvvəl məlumatlarını daxil et.</p>
+    <input id="gateFirst" placeholder="Ad" autocomplete="off">
+    <input id="gateLast" placeholder="Soyad" autocomplete="off">
+    <select id="gateTeacher">
+      <option value="">-- Müəllimi seç --</option>
+      <option value="Qaçay müəllim">Qaçay müəllim</option>
+      <option value="Aysel müəllimə">Aysel müəllimə</option>
+      <option value="Humay müəllimə">Humay müəllimə</option>
+      <option value="Tavat müəllimə">Tavat müəllimə</option>
+      <option value="Zərifə müəllimə">Zərifə müəllimə</option>
+      <option value="Firuzə müəllimə">Firuzə müəllimə</option>
+      <option value="Leyla müəllimə">Leyla müəllimə</option>
+      <option value="Xəzər müəllim">Xəzər müəllim</option>
+      <option value="Yasəmən müəllimə">Yasəmən müəllimə</option>
+    </select>
+    <input id="gateGroup" placeholder="Qrup / Sinif" autocomplete="off">
+    <div class="gate-error" id="gateError"></div>
+    <button onclick="startTest()">Başla ➜</button>
+  </div>
+</div>
+
+<div id="appMain">
+
+<header>
+  <h1>📖 Reading – Family Relationships</h1>
+  <div class="underline"></div>
+  <p>A2 Flyers / B1 / B1+ səviyyəsi. Mətni diqqətlə oxu və sualları cavablandır.</p>
+</header>
+
+<div class="timer-bar" id="timerBar">⏰ Qalan vaxt: <span id="timerDisplay">45:00</span></div>
+
+<div class="student-strip" id="studentStrip"></div>
+
+<nav class="tabs">
+  <button data-page="0" class="active">📖 Mətn</button>
+  <button data-page="1">1️⃣ Vocabulary</button>
+  <button data-page="2">2️⃣ Reading</button>
+  <button data-page="3">3️⃣ D/Y/Verilməyib</button>
+  <button data-page="4">4️⃣ Uyğunlaşdırma</button>
+</nav>
+
+<main>
+
+  <!-- PAGE 0: READING PASSAGE -->
+  <section class="page active" data-page="0">
+    <div class="page-card">
+      <h2><span class="badge">📖</span> The Green Family</h2>
+      <p class="sub">Mətni diqqətlə oxu. İstənilən vaxt bu tab-a qayıdıb yenidən oxuya bilərsən.</p>
+      <div class="passage">
+        <p>Emma Green lives in a small town with her family. She has two brothers, Jack and Tom, and one sister, Lily. Jack is the oldest child, Emma is the second child, Tom is the third, and Lily is the youngest.</p>
+        <p>Emma's parents, Robert and Susan, have been married for twenty years. Robert works as a teacher, and Susan works as a nurse. They both love spending time with their children on weekends.</p>
+        <p>Every summer, the Green family visits their grandparents, John and Mary, who live on a farm outside the city. John is Susan's father, and Mary is Susan's mother. Emma loves helping her grandfather with the animals, while Lily enjoys picking fruit with her grandmother.</p>
+        <p>Emma also has an aunt named Karen, who is Robert's younger sister. Karen is married to a man named Peter, and together they have two children: Alex and Sophie. Alex and Sophie are Emma's cousins. Alex is the same age as Emma, and they are very close friends as well as cousins.</p>
+        <p>Last year, Jack got married to a woman named Anna. Now Anna is Emma's sister-in-law. Jack and Anna are expecting a baby soon, and Emma is excited to become an aunt for the first time.</p>
+        <p>Sadly, Emma's grandfather on her father's side, whose name was Charles, passed away three years ago. Emma still remembers how he used to tell funny stories about his childhood.</p>
+        <p>The Green family is not perfect, but they love and support each other. They often say that family is the most important thing in life.</p>
+      </div>
+    </div>
+    <div class="nav-buttons"><span></span><button onclick="goTo(1)">Növbəti ➜</button></div>
+  </section>
+
+  <!-- PAGE 1: VOCABULARY -->
+  <section class="page" data-page="1">
+    <div class="page-card">
+      <h2><span class="badge">1</span> Vocabulary</h2>
+      <p class="sub">Ailə əlaqələri ilə bağlı sözlərin mənasını seç.</p>
+      <div id="vocabContainer"></div>
+    </div>
+    <div class="nav-buttons"><button onclick="goTo(0)">⟵ Geri</button><button onclick="goTo(2)">Növbəti ➜</button></div>
+  </section>
+
+  <!-- PAGE 2: READING COMPREHENSION -->
+  <section class="page" data-page="2">
+    <div class="page-card">
+      <h2><span class="badge">2</span> Reading Comprehension</h2>
+      <p class="sub">Mətnə əsasən sualları cavablandır.</p>
+      <div id="readingContainer"></div>
+    </div>
+    <div class="nav-buttons"><button onclick="goTo(1)">⟵ Geri</button><button onclick="goTo(3)">Növbəti ➜</button></div>
+  </section>
+
+  <!-- PAGE 3: TRUE/FALSE/NOT GIVEN -->
+  <section class="page" data-page="3">
+    <div class="page-card">
+      <h2><span class="badge">3</span> True / False / Not Given</h2>
+      <p class="sub">Cümlə mətndə deyilənə görə doğrudur (True), yanlışdır (False), yoxsa mətndə bu barədə məlumat verilməyib (Not Given)?</p>
+      <div id="tfngContainer"></div>
+    </div>
+    <div class="nav-buttons"><button onclick="goTo(2)">⟵ Geri</button><button onclick="goTo(4)">Növbəti ➜</button></div>
+  </section>
+
+  <!-- PAGE 4: MATCHING -->
+  <section class="page" data-page="4">
+    <div class="page-card">
+      <h2><span class="badge">4</span> Matching</h2>
+      <p class="sub">Hər ailə üzvünü Emma ilə olan əlaqəsinə uyğunlaşdır.</p>
+      <div id="matchContainer"></div>
+    </div>
+    <div class="nav-buttons"><button onclick="goTo(3)">⟵ Geri</button><span></span></div>
+  </section>
+
+  <button class="submit-btn" onclick="gradeAll()">✅ Nəticəni göstər</button>
+
+  <div id="resultBox"></div>
+
+  <!-- TEACHER RESULTS (password protected) -->
+  <section class="page" id="teacherPage" data-page="5">
+    <div class="page-card">
+      <h2><span class="badge">📊</span> Ümumi Nəticələr</h2>
+      <p class="sub">Bütün şagirdlərin nəticələri müəllim üzrə qruplaşdırılıb.</p>
+      <div class="share-note">ℹ️ Bu siyahı yalnız müəllimlər üçündür.</div>
+      <button class="refresh-btn" onclick="loadResults()">🔄 Yenilə</button>
+      <div class="results-table-wrap" id="resultsTableWrap">
+        <div class="empty-note">Yüklənir...</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div style="text-align:center; padding:10px 16px 30px;">
+  <button onclick="openTeacherLogin()" style="background:none;border:none;color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;opacity:0.6;">🔐 Müəllim girişi</button>
+</div>
+
+<div id="teacherGate" style="display:none;position:fixed;inset:0;background:rgba(44,59,78,0.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;z-index:250;padding:16px;">
+  <div class="gate-card">
+    <h2>🔐 Müəllim girişi</h2>
+    <p>Nəticələr cədvəlini görmək üçün parolu daxil et.</p>
+    <input id="teacherPassword" type="password" placeholder="Parol" autocomplete="off">
+    <div class="gate-error" id="teacherError"></div>
+    <button onclick="checkTeacherPassword()">Daxil ol ➜</button>
+    <button onclick="closeTeacherLogin()" style="background:var(--card);color:var(--ink);margin-top:8px;">Bağla</button>
+  </div>
+</div>
+
+</div><!-- /appMain -->
+
+<script>
+/* ---------------- QUESTION DATA ---------------- */
+
+const vocabData = [
+  {q:"What does 'sibling' mean?", opts:["A brother or sister","A parent","A cousin"], correct:0},
+  {q:"What does 'in-law' mean?", opts:["A relative by marriage","A blood relative","A neighbour"], correct:0},
+  {q:"What are 'twins'?", opts:["Two children born at the same time to the same parents","Cousins who look alike","Children of an aunt"], correct:0},
+  {q:"What does 'only child' mean?", opts:["A child with no brothers or sisters","The youngest child","An adopted child"], correct:0},
+  {q:"What is a 'step-sister'?", opts:["The daughter of your stepfather or stepmother from another marriage","Your biological sister","Your cousin"], correct:0},
+];
+
+const readingData = [
+  {q:"How many brothers does Emma have?", opts:["One","Two","Three"], correct:1},
+  {q:"Who is the oldest child in the Green family?", opts:["Emma","Jack","Lily"], correct:1},
+  {q:"What is Emma's mother's job?", opts:["Teacher","Nurse","Farmer"], correct:1},
+  {q:"What is Emma's father's job?", opts:["Teacher","Doctor","Farmer"], correct:0},
+  {q:"Where do Emma's grandparents John and Mary live?", opts:["In the city","On a farm","By the sea"], correct:1},
+  {q:"What does Emma like to do at the farm?", opts:["Pick fruit","Help with the animals","Cook dinner"], correct:1},
+  {q:"Who is Karen?", opts:["Robert's sister","Susan's sister","Emma's cousin"], correct:0},
+  {q:"What are the names of Karen's children?", opts:["Alex and Sophie","Jack and Tom","John and Mary"], correct:0},
+  {q:"Who did Jack marry?", opts:["Karen","Anna","Sophie"], correct:1},
+  {q:"What happened to Emma's grandfather Charles?", opts:["He moved away","He passed away","He got married"], correct:1},
+];
+
+const tfngData = [
+  {s:"Lily is the youngest child in the Green family.", correct:"true"},
+  {s:"Robert works as a nurse.", correct:"false"},
+  {s:"Peter is married to Karen.", correct:"true"},
+  {s:"The Green family has a pet dog.", correct:"ng"},
+  {s:"Charles worked as a farmer before he passed away.", correct:"ng"},
+];
+
+const matchWords = ["Jack","Lily","Karen","Alex","Anna"];
+const matchOptions = [
+  {k:"a", t:"Emma's sister-in-law (Jack's wife)"},
+  {k:"b", t:"Emma's aunt (Robert's sister)"},
+  {k:"c", t:"Emma's oldest brother"},
+  {k:"d", t:"Emma's cousin (Karen's son)"},
+  {k:"e", t:"Emma's youngest sister"},
+];
+const matchAnswers = ["c","e","b","d","a"];
+
+/* ---------------- RENDER ---------------- */
+function renderMC(data, containerId, selectedArr, prefix){
+  const c = document.getElementById(containerId);
+  data.forEach((item,i)=>{
+    const div = document.createElement('div');
+    div.className = 'q';
+    div.innerHTML = `<div class="qtext">${i+1}. ${item.q}</div>
+      <div class="options" id="${prefix}-${i}">
+        ${item.opts.map((o,j)=>`<div class="opt" data-idx="${j}" onclick="selectOpt('${prefix}',${i},${j})">${String.fromCharCode(65+j)}) ${o}</div>`).join('')}
+      </div>`;
+    c.appendChild(div);
+  });
+}
+window.vocabSelected = new Array(vocabData.length).fill(null);
+window.readingSelected = new Array(readingData.length).fill(null);
+
+function selectOpt(prefix, qi, oi){
+  const arr = prefix === 'vocab' ? vocabSelected : readingSelected;
+  arr[qi] = oi;
+  const wrap = document.getElementById(prefix+'-'+qi);
+  [...wrap.children].forEach((el,idx)=>{ el.classList.toggle('selected', idx===oi); });
+}
+
+function renderMatch(){
+  const c = document.getElementById('matchContainer');
+  matchWords.forEach((w,i)=>{
+    const row = document.createElement('div');
+    row.className = 'q match-row';
+    row.id = 'match-row-'+i;
+    const opts = matchOptions.map(o=>`<option value="${o.k}">${o.k}) ${o.t}</option>`).join('');
+    row.innerHTML = `<div class="match-word">${i+1}. ${w}</div>
+      <select class="match-select" id="match-${i}">
+        <option value="">-- seç --</option>
+        ${opts}
+      </select>
+      <span id="match-hint-${i}"></span>`;
+    c.appendChild(row);
+  });
+}
+
+window.tfngSelected = new Array(tfngData.length).fill(null);
+function renderTFNG(){
+  const c = document.getElementById('tfngContainer');
+  tfngData.forEach((item,i)=>{
+    const div = document.createElement('div');
+    div.className = 'q';
+    div.innerHTML = `<div class="qtext">${i+1}. ${item.s}</div>
+      <div class="tfng-options" id="tfng-${i}">
+        <div class="tfng-opt" data-val="true" onclick="selectTFNG(${i},'true')">True</div>
+        <div class="tfng-opt" data-val="false" onclick="selectTFNG(${i},'false')">False</div>
+        <div class="tfng-opt" data-val="ng" onclick="selectTFNG(${i},'ng')">Not Given</div>
+      </div>`;
+    c.appendChild(div);
+  });
+}
+function selectTFNG(qi, val){
+  tfngSelected[qi] = val;
+  const wrap = document.getElementById('tfng-'+qi);
+  [...wrap.children].forEach(el=>{
+    el.classList.toggle('selected', el.dataset.val===val);
+  });
+}
+
+renderMC(vocabData, 'vocabContainer', vocabSelected, 'vocab');
+renderMC(readingData, 'readingContainer', readingSelected, 'reading');
+renderTFNG();
+renderMatch();
+
+/* ---------------- STUDENT GATE ---------------- */
+let studentInfo = null;
+let timerInterval = null;
+let secondsLeft = 45 * 60;
+let timeUp = false;
+
+function startTest(){
+  const first = document.getElementById('gateFirst').value.trim();
+  const last = document.getElementById('gateLast').value.trim();
+  const teacher = document.getElementById('gateTeacher').value.trim();
+  const group = document.getElementById('gateGroup').value.trim();
+  const err = document.getElementById('gateError');
+  if(!first || !last || !teacher || !group){
+    err.textContent = 'Zəhmət olmasa bütün xanaları doldur.';
+    return;
+  }
+  err.textContent = '';
+  studentInfo = { first, last, teacher, group };
+  document.getElementById('gateOverlay').style.display = 'none';
+  document.getElementById('appMain').style.display = 'block';
+  document.getElementById('studentStrip').innerHTML = `
+    <span>👤 ${first} ${last}</span>
+    <span>🧑‍🏫 ${teacher}</span>
+    <span>🏫 ${group}</span>`;
+  startTimer();
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft <= 0){
+      secondsLeft = 0;
+      updateTimerDisplay();
+      clearInterval(timerInterval);
+      if(!timeUp){
+        timeUp = true;
+        gradeAll(true);
+      }
+      return;
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(secondsLeft/60);
+  const s = secondsLeft%60;
+  document.getElementById('timerDisplay').textContent = m + ':' + (s<10?'0':'') + s;
+  document.getElementById('timerBar').classList.toggle('warn', secondsLeft <= 300);
+}
+
+/* ---------------- TEACHER ACCESS ---------------- */
+const TEACHER_PASSWORD = 'imtahan2026';
+function openTeacherLogin(){
+  document.getElementById('teacherGate').style.display = 'flex';
+  document.getElementById('teacherPassword').value = '';
+  document.getElementById('teacherError').textContent = '';
+  document.getElementById('teacherPassword').focus();
+}
+function closeTeacherLogin(){ document.getElementById('teacherGate').style.display = 'none'; }
+function checkTeacherPassword(){
+  const val = document.getElementById('teacherPassword').value;
+  if(val === TEACHER_PASSWORD){
+    closeTeacherLogin();
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('teacherPage').classList.add('active');
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    window.scrollTo({top:0, behavior:'smooth'});
+    loadResults();
+  } else {
+    document.getElementById('teacherError').textContent = 'Parol yanlışdır.';
+  }
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && document.getElementById('teacherGate').style.display === 'flex'){
+    checkTeacherPassword();
+  }
+});
+
+/* ---------------- TAB NAV ---------------- */
+function goTo(pageIdx){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.dataset.page==pageIdx));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.page==pageIdx));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click', ()=>goTo(b.dataset.page));
+});
+
+/* ---------------- GRADING ---------------- */
+function gradeAll(auto){
+  if(timerInterval) clearInterval(timerInterval);
+
+  let vocabScore=0, readingScore=0, tfngScore=0, matchScore=0;
+  const vocabDetails = [];
+  const readingDetails = [];
+  const tfngDetails = [];
+  const matchDetails = [];
+
+  vocabData.forEach((item,i)=>{
+    const isCorrect = vocabSelected[i]===item.correct;
+    if(isCorrect) vocabScore++;
+    vocabDetails.push({
+      q: item.q,
+      selectedText: vocabSelected[i]!=null ? item.opts[vocabSelected[i]] : null,
+      correctText: item.opts[item.correct],
+      isCorrect
+    });
+  });
+
+  readingData.forEach((item,i)=>{
+    const isCorrect = readingSelected[i]===item.correct;
+    if(isCorrect) readingScore++;
+    readingDetails.push({
+      q: item.q,
+      selectedText: readingSelected[i]!=null ? item.opts[readingSelected[i]] : null,
+      correctText: item.opts[item.correct],
+      isCorrect
+    });
+  });
+
+  const tfngLabels = {true:'True', false:'False', ng:'Not Given'};
+  tfngData.forEach((item,i)=>{
+    const isCorrect = tfngSelected[i]===item.correct;
+    if(isCorrect) tfngScore++;
+    tfngDetails.push({
+      s: item.s,
+      selectedText: tfngSelected[i] ? tfngLabels[tfngSelected[i]] : null,
+      correctText: tfngLabels[item.correct],
+      isCorrect
+    });
+  });
+
+  matchAnswers.forEach((ans,i)=>{
+    const sel = document.getElementById('match-'+i);
+    const val = sel.value;
+    const isCorrect = val === ans;
+    if(isCorrect) matchScore++;
+    matchDetails.push({
+      word: matchWords[i],
+      selectedText: val ? matchOptions.find(o=>o.k===val).t : null,
+      correctText: matchOptions.find(o=>o.k===ans).t,
+      isCorrect
+    });
+  });
+
+  const total = vocabScore+readingScore+tfngScore+matchScore;
+  const maxTotal = vocabData.length + readingData.length + tfngData.length + matchAnswers.length;
+  const pct = Math.round((total/maxTotal)*100);
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.innerHTML = `
+    ${auto ? '<div class="timeup-banner">⏰ Vaxt bitdi! Nəticən avtomatik hesablandı.</div>' : ''}
+    <h2>Təbriklər! 🎉</h2>
+    <p style="font-weight:800; font-size:16px;">Testi tamamladın!</p>
+    <p style="color:var(--ink-soft); font-weight:700; font-size:14px;">Nəticən müəllimə göndərildi. Növbəti dərsdə onunla müzakirə edə bilərsən.</p>
+    <p id="saveStatus" style="font-size:13px;color:var(--ink-soft);font-weight:700;">Göndərilir...</p>
+    <button class="retry-btn" onclick="location.reload()">🔄 Yenidən başla</button>
+  `;
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+
+  saveResult({vocabScore, readingScore, tfngScore, matchScore, total, maxTotal, pct, vocabDetails, readingDetails, tfngDetails, matchDetails});
+}
+
+/* ---------------- SHARED STORAGE ---------------- */
+function delay(ms){ return new Promise(resolve => setTimeout(resolve, ms)); }
+
+async function withRetry(fn, attempts, delayMs){
+  let lastErr;
+  for(let i=0; i<attempts; i++){
+    try{
+      return await fn();
+    }catch(err){
+      lastErr = err;
+      if(i < attempts-1) await delay(delayMs);
+    }
+  }
+  throw lastErr;
+}
+
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyycxw9MQWFJjvYMnh7B6kHSfXMMiIEh81gMJqKyTfbF_SwGAa5-iG6CP2468JQIpEp0w/exec';
+
+async function saveResult(scores){
+  const statusEl = document.getElementById('saveStatus');
+  try{
+    const record = {
+      first: studentInfo.first,
+      last: studentInfo.last,
+      teacher: studentInfo.teacher,
+      group: studentInfo.group,
+      vocab: scores.vocabScore,
+      reading: scores.readingScore,
+      tfng: scores.tfngScore,
+      match: scores.matchScore,
+      total: scores.total,
+      max: scores.maxTotal,
+      pct: scores.pct,
+      details: {
+        vocab: scores.vocabDetails,
+        reading: scores.readingDetails,
+        tfng: scores.tfngDetails,
+        match: scores.matchDetails
+      }
+    };
+    await withRetry(() => fetch(SHEETS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(record)
+    }).then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r; }), 3, 1200);
+    if(statusEl) statusEl.textContent = '✅ Nəticə ümumi cədvələ əlavə olundu.';
+  }catch(err){
+    if(statusEl) statusEl.innerHTML = '⚠️ Nəticə yadda saxlanmadı (server müvəqqəti cavab vermir). Bir az sonra yenidən sınayın. Detal: '+(err && err.message ? err.message : String(err));
+    console.error('Save error:', err);
+  }
+}
+
+function pctColor(pct){
+  if(pct>=80) return '#3E8E5C';
+  if(pct>=60) return '#4C8FBF';
+  if(pct>=40) return '#F2B705';
+  return '#E8573F';
+}
+
+async function loadResults(){
+  const wrap = document.getElementById('resultsTableWrap');
+  if(!wrap) return;
+  wrap.innerHTML = '<div class="empty-note">Yüklənir...</div>';
+
+  try{
+    const res = await withRetry(() => fetch(SHEETS_URL).then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r; }), 3, 1200);
+    const data = await res.json();
+    const records = data.results || [];
+    records.forEach(r => { r._key = r.id; });
+    records.sort((a,b)=> new Date(b.date) - new Date(a.date));
+
+    if(records.length===0){
+      wrap.innerHTML = '<div class="empty-note">Hələ heç bir nəticə yoxdur.</div>';
+      return;
+    }
+
+    window.__resultsRecords = {};
+    records.forEach(r => { window.__resultsRecords[r._key] = r; });
+
+    const rows = records.map(r=>{
+      const d = new Date(r.date);
+      const dateStr = d.toLocaleDateString('az-AZ') + ' ' + d.toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
+      return `<tr>
+        <td><button class="student-name-btn" onclick="toggleDetail('${r._key}')">${r.first} ${r.last}</button></td>
+        <td>${r.group}</td>
+        <td>${r.vocab}/${vocabData.length}</td>
+        <td>${r.reading}/${readingData.length}</td>
+        <td>${r.tfng}/${tfngData.length}</td>
+        <td>${r.match}/${matchAnswers.length}</td>
+        <td><span class="pct-pill" style="background:${pctColor(r.pct)}">${r.pct}/100</span></td>
+        <td>${dateStr}</td>
+        <td><button class="del-btn" onclick="deleteResult('${r._key}')">🗑️ Sil</button></td>
+      </tr>
+      <tr class="detail-row" id="detail-${safeId(r._key)}" style="display:none;">
+        <td colspan="9">${generateDetailHtml(r)}</td>
+      </tr>`;
+    });
+
+    const byTeacher = {};
+    records.forEach((r,i)=>{
+      const t = r.teacher || 'Naməlum müəllim';
+      if(!byTeacher[t]) byTeacher[t] = [];
+      byTeacher[t].push(rows[i]);
+    });
+
+    const teacherOrder = ["Qaçay müəllim","Aysel müəllimə","Humay müəllimə","Tavat müəllimə",
+      "Zərifə müəllimə","Firuzə müəllimə","Leyla müəllimə","Xəzər müəllim","Yasəmən müəllimə"];
+    const teacherNames = Object.keys(byTeacher).sort((a,b)=>{
+      const ia = teacherOrder.indexOf(a), ib = teacherOrder.indexOf(b);
+      if(ia===-1 && ib===-1) return a.localeCompare(b);
+      if(ia===-1) return 1;
+      if(ib===-1) return -1;
+      return ia-ib;
+    });
+
+    const groupsHtml = teacherNames.map(t=>{
+      return `<div class="teacher-group">
+        <h3 class="teacher-heading">🧑‍🏫 ${t} <span class="teacher-count">(${byTeacher[t].length} şagird)</span></h3>
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead><tr>
+              <th>Şagird</th><th>Qrup</th>
+              <th>Vocab</th><th>Reading</th><th>D/Y/NG</th><th>Uyğ.</th>
+              <th>Bal /100</th><th>Tarix</th><th></th>
+            </tr></thead>
+            <tbody>${byTeacher[t].join('')}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join('');
+
+    wrap.innerHTML = groupsHtml;
+  }catch(err){
+    wrap.innerHTML = '<div class="empty-note">Nəticələr yüklənərkən xəta baş verdi.<br><span style="font-size:11px;color:var(--marker);">Detal: '+(err && err.message ? err.message : String(err))+'</span></div>';
+    console.error('Load error:', err);
+  }
+}
+
+function safeId(key){
+  return String(key).replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+function toggleDetail(key){
+  const row = document.getElementById('detail-'+safeId(key));
+  if(!row){
+    console.error('Detail row not found for key:', key);
+    return;
+  }
+  row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+
+function generateDetailHtml(r){
+  const d = r.details || {};
+  const hasAny = (d.vocab && d.vocab.length) || (d.reading && d.reading.length) || (d.tfng && d.tfng.length) || (d.match && d.match.length);
+  if(!hasAny){
+    return '<div class="empty-note" style="padding:8px 0;">ℹ️ Bu nəticə üçün sual-sual ətraflı məlumat mövcud deyil (köhnə qeyddir və ya saxlama zamanı server xətası olub). Yalnız ümumi bal göstərilir: <b>'+r.pct+'/100</b></div>';
+  }
+  const section = (title, items) => {
+    if(!items || !items.length) return '';
+    const rows = items.map((it,i)=>{
+      const cls = it.isCorrect ? 'detail-item correct' : 'detail-item incorrect';
+      const icon = it.isCorrect ? '✔' : '✘';
+      const selectedLabel = it.selectedText != null ? it.selectedText : '(cavab verilməyib)';
+      const label = it.q || it.word || it.s;
+      return `<div class="${cls}">
+        <span class="detail-icon">${icon}</span>
+        <span class="detail-q">${i+1}. ${label}</span><br>
+        <span class="detail-answer">Cavab: <b>${selectedLabel}</b>${it.isCorrect ? '' : ' — Düzgün: <b>'+it.correctText+'</b>'}</span>
+      </div>`;
+    }).join('');
+    return `<div class="detail-block"><h4>${title}</h4>${rows}</div>`;
+  };
+  return `<div class="detail-wrap">
+    ${section('Vocabulary', d.vocab)}
+    ${section('Reading Comprehension', d.reading)}
+    ${section('True / False / Not Given', d.tfng)}
+    ${section('Matching', d.match)}
+  </div>`;
+}
+
+async function deleteResult(key){
+  try{
+    await withRetry(() => fetch(SHEETS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id: key })
+    }).then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r; }), 3, 1200);
+    loadResults();
+  }catch(err){
+    const wrap = document.getElementById('resultsTableWrap');
+    const note = document.createElement('div');
+    note.className = 'empty-note';
+    note.style.color = 'var(--marker)';
+    note.textContent = 'Silinmədi (server müvəqqəti cavab vermir). Bir az sonra yenidən cəhd edin. Detal: ' + (err && err.message ? err.message : String(err));
+    wrap.prepend(note);
+    console.error('Delete error:', err);
+  }
+}
+</script>
+
+</body>
+</html>
